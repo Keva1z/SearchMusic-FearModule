@@ -5,7 +5,7 @@ from pyrogram.handlers import MessageHandler
 from pyrogram.types import Message
 
 
-async def example_handler(client: Client, message: Message) -> None:
+async def search_handler(client: Client, message: Message) -> None:
     client = Module.castUser(client)
 
     if message.chat:
@@ -14,10 +14,10 @@ async def example_handler(client: Client, message: Message) -> None:
         )
 
 
-command = Command("example", ".", "Example command", ClientType.USER)
+command = Command("music", ".", "Searches for music with name", ClientType.USER)
 
 handler = MessageHandler(
-    example_handler,
+    search_handler,
     command.filter & filters.me,
 )
 

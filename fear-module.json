@@ -1,11 +1,11 @@
 {
-  "id": "my-module",
-  "name": "My Module",
-  "version": "1.0.0",
-  "author": "Your Name",
-  "description": "A short description of your module.",
+  "id": "music-searcher",
+  "name": "Music Search Module",
+  "version": "0.0.1",
+  "author": "Keva1z",
+  "description": "Searches music & sends it to your chat",
   "entrypoint": "main.py",
   "min_fear_version": "1.0.0",
   "license": "MIT",
-  "keywords": []
+  "keywords": ["music"]
 }
