@@ -5,7 +5,7 @@ from handlers import search
 
 class SearchMusic(Module):
     name: str = "Search Music"
-    version: str = "1.0.0"
+    version: str = "0.0.1"
     author: str = "Keva1z"
 
     def __init__(self, client: FearClient) -> None:
