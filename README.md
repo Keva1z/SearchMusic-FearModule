@@ -1,7 +1,15 @@
 
 # Search Music Module
 
-Searches for music in telegram using .music command
+Searches for music in telegram using .music command by using [@VoiceShazamBot](https://t.me/VoiceShazamBot)
+
+### Usage
+
+`.music Name - Author`
+
+or
+
+`.music Name` (But it can be less accurate.)
 
 ## Resources
 

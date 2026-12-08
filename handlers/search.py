@@ -20,7 +20,7 @@ async def search_handler(client: Client, message: Message) -> None:
             title = args[-1]
 
             found_songs = await client.send_message_wait(
-                MUSIC_BOT, title, wait_from=MUSIC_BOT
+                MUSIC_BOT, title, wait_from=MUSIC_BOT, delete=True
             )
             keyboard = found_songs.reply_markup if found_songs else None
             keyboard = (
@@ -36,9 +36,13 @@ async def search_handler(client: Client, message: Message) -> None:
                 return
 
             await found_songs.click(0, 0)
-            async for msg in client.get_chat_history(MUSIC_BOT, limit=1):
+
+            await found_songs.delete()
+
+            async for msg in client.get_chat_history(MUSIC_BOT, limit=3):
                 if msg.audio:
                     await message.edit_media(InputMediaAudio(msg.audio.file_id))
+                await msg.delete()
 
 
 command = Command("music", ".", "Поиск музыки по названию.", ClientType.USER)
