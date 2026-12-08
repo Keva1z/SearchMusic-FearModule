@@ -1,5 +1,8 @@
+import logging
+
 from fearModule import ClientType, Command, Module
 from pyrogram import Client, filters
+from pyrogram.errors import RPCError
 from pyrogram.enums import ParseMode
 from pyrogram.handlers import CallbackQueryHandler, MessageHandler
 from pyrogram.types import (
@@ -10,6 +13,8 @@ from pyrogram.types import (
     Message,
 )
 
+logger = logging.getLogger(__name__)
+
 MUSIC_BOT = 1717007366
 CALLBACK_PREFIX = "music"
 
@@ -18,8 +23,13 @@ async def cleanup_messages(client: Client, messages: list[Message]) -> None:
     for message in messages:
         try:
             await message.delete()
-        except Exception:
-            pass
+        except RPCError:
+            logger.warning(
+                "Failed to delete temporary message %s in chat %s",
+                message.id,
+                message.chat.id if message.chat else None,
+                exc_info=True,
+            )
 
 
 async def search_handler(client: Client, message: Message) -> None:
@@ -85,7 +95,9 @@ async def search_handler(client: Client, message: Message) -> None:
             "🎵 **Выбери нужный трек:**",
             reply_markup=InlineKeyboardMarkup(buttons),
         )
-    except Exception:
+    except RPCError:
+        logger.exception("Telegram API error while searching for %r", title)
+
         if found_songs:
             await cleanup_messages(client, [found_songs])
 
@@ -142,7 +154,8 @@ async def select_track_handler(
             )
         else:
             await callback.message.edit_text("**Не удалось получить аудио.**")
-    except Exception:
+    except RPCError:
+        logger.exception("Telegram API error while selecting a music track")
         await callback.message.edit_text(
             "**Не удалось получить трек. Попробуй выполнить поиск ещё раз.**"
         )
