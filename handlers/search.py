@@ -26,7 +26,7 @@ async def search_handler(client: Client, message: Message) -> None:
     client = Module.castUser(client)
 
     args = message.text.split(" ", 1) if message.text else []
-    if len(args) <= 1:
+    if len(args) <= 1 or not args[1].strip():
         await message.edit(
             "**Введите название трека**",
             parse_mode=ParseMode.MARKDOWN,
@@ -34,13 +34,6 @@ async def search_handler(client: Client, message: Message) -> None:
         return
 
     title = args[1].strip()
-    if not title:
-        await message.edit(
-            "**Введите название трека**",
-            parse_mode=ParseMode.MARKDOWN,
-        )
-        return
-
     await message.edit("🔎 Ищу трек...")
 
     found_songs: Message | None = None
@@ -59,6 +52,7 @@ async def search_handler(client: Client, message: Message) -> None:
 
         markup = found_songs.reply_markup
         if not isinstance(markup, InlineKeyboardMarkup):
+            await cleanup_messages(client, [found_songs])
             await message.edit("**Треков не найдено**")
             return
 
@@ -83,6 +77,7 @@ async def search_handler(client: Client, message: Message) -> None:
                 buttons.append(result_row)
 
         if not buttons:
+            await cleanup_messages(client, [found_songs])
             await message.edit("**Не удалось получить список треков**")
             return
 
@@ -94,7 +89,9 @@ async def search_handler(client: Client, message: Message) -> None:
         if found_songs:
             await cleanup_messages(client, [found_songs])
 
-        await message.edit("**Не удалось выполнить поиск. Попробуй ещё раз.**")
+        await message.edit(
+            "**Не удалось выполнить поиск. Попробуй ещё раз.**"
+        )
 
 
 async def select_track_handler(
@@ -107,6 +104,9 @@ async def select_track_handler(
         await callback.answer("Не удалось получить сообщение.", show_alert=True)
         return
 
+    found_songs: Message | None = None
+    new_messages: list[Message] = []
+
     try:
         _, result_id, row_index, column_index = callback.data.split(":")
         found_songs = await client.get_messages(MUSIC_BOT, int(result_id))
@@ -117,14 +117,17 @@ async def select_track_handler(
         await callback.answer("🎵 Получаю аудио...")
         await callback.message.edit_text("🎵 Получаю аудио...")
 
-        latest = await client.get_chat_history(MUSIC_BOT, limit=1)
-        latest_id = latest[0].id if latest else found_songs.id
+        latest_id = found_songs.id
+        async for latest_message in client.get_chat_history(
+            MUSIC_BOT,
+            limit=1,
+        ):
+            latest_id = latest_message.id
+            break
 
         await found_songs.click(int(row_index), int(column_index))
 
         audio_message = None
-        new_messages = []
-
         async for bot_message in client.get_chat_history(MUSIC_BOT, limit=10):
             if bot_message.id <= latest_id:
                 break
@@ -139,12 +142,14 @@ async def select_track_handler(
             )
         else:
             await callback.message.edit_text("**Не удалось получить аудио.**")
-
-        await cleanup_messages(client, [found_songs, *new_messages])
     except Exception:
         await callback.message.edit_text(
             "**Не удалось получить трек. Попробуй выполнить поиск ещё раз.**"
         )
+    finally:
+        if found_songs:
+            new_messages.append(found_songs)
+        await cleanup_messages(client, new_messages)
 
 
 command = Command("music", ".", "Поиск музыки по названию.", ClientType.USER)
