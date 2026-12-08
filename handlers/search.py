@@ -2,8 +2,8 @@ import logging
 
 from fearModule import ClientType, Command, Module
 from pyrogram import Client, filters
-from pyrogram.errors import RPCError
 from pyrogram.enums import ParseMode
+from pyrogram.errors import RPCError
 from pyrogram.handlers import CallbackQueryHandler, MessageHandler
 from pyrogram.types import (
     CallbackQuery,
@@ -112,7 +112,7 @@ async def select_track_handler(
 ) -> None:
     client = Module.castUser(client)
 
-    if not callback.message or not callback.data:
+    if not callback.message or not callback.data or not isinstance(callback.data, str):
         await callback.answer("Не удалось получить сообщение.", show_alert=True)
         return
 

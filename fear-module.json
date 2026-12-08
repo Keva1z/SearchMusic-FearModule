@@ -1,7 +1,7 @@
 {
   "id": "music-searcher",
   "name": "Music Search Module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Keva1z",
   "description": "Searches music & sends it to your chat",
   "entrypoint": "main.py",
