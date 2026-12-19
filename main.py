@@ -1,11 +1,11 @@
 from fearModule import FearClient, Module
 
-from handlers import search
+from .handlers import search
 
 
 class SearchMusic(Module):
     name: str = "Search Music"
-    version: str = "1.0.1"
+    version: str = "1.0.2"
     author: str = "Keva1z"
 
     def __init__(self, client: FearClient) -> None:

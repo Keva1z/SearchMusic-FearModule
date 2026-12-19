@@ -1,17 +1,18 @@
 import asyncio
 import logging
 
-from fearModule import ClientType, Command, Module
-from pyrogram import Client, filters
+from fearModule import Command, Module
+from pyrogram import Client
 from pyrogram.enums import ParseMode
 from pyrogram.errors import RPCError
-from pyrogram.handlers import MessageHandler
 from pyrogram.types import InlineKeyboardMarkup, InputMediaAudio, Message
 
 logger = logging.getLogger(__name__)
 
 MUSIC_BOT = 1717007366
 HISTORY_LIMIT = 3
+
+command = Command.user("music", "Поиск музыки по названию.")
 
 
 async def cleanup_messages(
@@ -37,6 +38,7 @@ async def cleanup_messages(
             )
 
 
+@command.on_message(me_only=True)
 async def search_handler(client: Client, message: Message) -> None:
     client = Module.castUser(client)
 
@@ -114,18 +116,3 @@ async def search_handler(client: Client, message: Message) -> None:
 
     finally:
         await cleanup_messages(client, temporary_messages)
-
-
-command = Command(
-    "music",
-    ".",
-    "Поиск музыки по названию.",
-    ClientType.USER,
-)
-
-command.add_handler(
-    MessageHandler(
-        search_handler,
-        command.filter & filters.me,
-    )
-)
