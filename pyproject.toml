@@ -9,3 +9,17 @@ dependencies = ["fearmodule"]
 
 [tool.uv.sources]
 fearmodule = { git = "https://github.com/Fear-Selfbot/fearModule.git", rev = "v0.7.1" }
+
+[project.scripts]
+build = "scripts.build:main"
+
+[tool.uv]
+link-mode = "copy"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "scripts"
+module-root = ""

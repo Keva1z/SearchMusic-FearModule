@@ -11,6 +11,13 @@ or
 
 `.music Name` (But it can be less accurate.)
 
+## Build
+
+```bash
+uv sync
+uv run build
+```
+
 ## Resources
 
 - [FearClient](https://github.com/Fear-Selfbot)
